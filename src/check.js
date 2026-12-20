@@ -54,7 +54,7 @@ export function checkPosts(config, files, ctx = {}) {
     const errors = [...post.errors];
     const warnings = [];
     const r = { id: post.id, file, account: post.account, handle: null, at: null, atLocal: null,
-      video: post.video, opts: post.opts, caption: post.caption, errors, warnings, probe: null };
+      video: post.video, opts: post.opts, caption: post.caption, coverAt: post.coverAt ?? null, errors, warnings, probe: null };
 
     // аккаунт
     if (!post.account) errors.push("нет поля account");

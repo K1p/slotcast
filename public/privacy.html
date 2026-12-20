@@ -6,22 +6,19 @@
 <h1>Privacy Policy</h1>
 <p class="dim">Effective date: December 20, 2026</p>
 <p>Slotcast (“we”) is a free tool that lets creators schedule posts to their own TikTok accounts. This policy explains what data we handle and why.</p>
-<h2>What we collect</h2>
-<ul>
-<li><b>Your Slotcast account:</b> an email address used to sign in, and a hashed API key.</li>
-<li><b>Connected TikTok accounts:</b> when you authorize Slotcast with TikTok, we receive your TikTok open ID, display name and avatar URL (scope <code>user.info.basic</code>) and OAuth access and refresh tokens. Tokens are stored encrypted.</li>
-<li><b>Scheduled posts:</b> the caption, scheduled time, chosen privacy and interaction settings, the video file name, size and checksum, and the publishing status returned by TikTok.</li>
-</ul>
-<h2>What we do not collect</h2>
-<p>Your video files are not uploaded to our servers. At the scheduled time, the Slotcast agent running on your own computer sends the video directly to TikTok using a short-lived access token issued by our server. We do not read your TikTok messages, followers, analytics or any content other than what you schedule.</p>
+<h2>What we store</h2>
+<p><b>Nothing on our servers.</b> Slotcast has no user database. When you authorize Slotcast with TikTok, our server receives your TikTok open ID, display name and avatar (scope <code>user.info.basic</code>) and OAuth tokens, encrypts the refresh token into a “connection key”, shows that key to you once and forgets everything. You keep the key in your project on your own computer.</p>
+<p>Your computer also keeps the schedule (captions, times, privacy and interaction settings, video file paths and checksums) and the publishing history. Our server never sees them.</p>
+<h2>What passes through our server</h2>
+<p>To publish, the Slotcast tool on your computer sends the connection key to our server, which exchanges it with TikTok for a short-lived access token and returns it. Your video and caption are sent from your computer directly to TikTok’s official Content Posting API. Hosting logs at Vercel may briefly record request metadata (time, IP address).</p>
 <h2>How we use data</h2>
-<p>Only to publish the posts you schedule, to show you their status, and to keep your connection to TikTok working (refreshing tokens). We do not sell or share your data, use it for advertising, or train AI models on it.</p>
+<p>Only to connect your TikTok account and to issue access tokens for the posts you schedule. We do not sell or share data, use it for advertising, or train AI models on it.</p>
 <h2>Service providers</h2>
-<p>Hosting: Vercel. Database: Neon (PostgreSQL). Publishing: TikTok, via its official Content Posting API. These providers process data only to run the service.</p>
-<h2>Retention and deletion</h2>
-<p>Post records are kept for 90 days after publishing so you can see their history, then deleted. Disconnecting a TikTok account in Slotcast deletes its tokens immediately; you can also revoke access in TikTok settings (Security → Manage app permissions). You can delete your Slotcast account and all its data at any time from the dashboard or by emailing us.</p>
+<p>Hosting: Vercel. Publishing: TikTok, via its official Content Posting API.</p>
+<h2>Revoking access</h2>
+<p>Delete the connection key from your project, and revoke Slotcast in TikTok (Settings → Security → Manage app permissions): the key then stops working. Since we store nothing, there is nothing else to delete.</p>
 <h2>Security</h2>
-<p>Tokens are encrypted at rest, all traffic uses HTTPS, and API keys are stored only as hashes.</p>
+<p>Connection keys are encrypted with AES-256-GCM using a secret known only to our server, and all traffic uses HTTPS. Keep your key private: it allows publishing to your account through Slotcast.</p>
 <h2>Children</h2>
 <p>Slotcast is not intended for anyone under 18.</p>
 <h2>Changes and contact</h2>

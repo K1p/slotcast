@@ -7,7 +7,7 @@
 <p class="dim">Prepare videos and captions as files, run one check, and Slotcast publishes each video at its time — from Claude Code, Codex, any AI console or a plain terminal.</p>
 <h2>How it works</h2>
 <ol>
-<li><b>Connect</b> your TikTok accounts and get an API key.</li>
+<li><b>Connect</b> a TikTok account below and copy its connection key into your project: <code>slotcast connect main &lt;key&gt;</code>. We store nothing on our servers.</li>
 <li><b>Prepare</b> a <code>slotcast.toml</code> with your accounts and time slots, and one <code>posts/&lt;id&gt;.md</code> per video: the video path and the caption.</li>
 <li><b>Check</b> — <code>slotcast check</code> validates every video, caption, account setting and time slot and tells you exactly what to fix. You see the account, time, visibility and caption of every post before anything is queued.</li>
 <li><b>Schedule</b> — <code>slotcast schedule</code>. At the slot, the Slotcast agent on your computer uploads the video directly to TikTok. Your videos never pass through our servers.</li>
