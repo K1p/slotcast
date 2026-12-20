@@ -127,3 +127,24 @@ export async function init(dir, alias) {
   }
   return login(loadConfig(file), alias);
 }
+
+// Скилл для Claude Code и Codex: копия skill/slotcast/SKILL.md в их папки скиллов.
+export function installSkill(sub) {
+  if (sub !== "install") {
+    console.error("slotcast skill install");
+    return 2;
+  }
+  const src = new URL("../skill/slotcast/SKILL.md", import.meta.url).pathname;
+  const home = process.env.HOME ?? "";
+  let n = 0;
+  for (const base of [".claude", ".codex"]) {
+    if (!fs.existsSync(path.join(home, base))) continue;
+    const dir = path.join(home, base, "skills", "slotcast");
+    fs.mkdirSync(dir, { recursive: true });
+    fs.copyFileSync(src, path.join(dir, "SKILL.md"));
+    console.log(`✓ ${path.join("~", base, "skills", "slotcast", "SKILL.md")}`);
+    n++;
+  }
+  if (!n) console.log("Не нашёл ~/.claude и ~/.codex. Скопируй skill/slotcast/SKILL.md в папку скиллов своего агента.");
+  return 0;
+}

@@ -4,7 +4,7 @@ import path from "node:path";
 import { checkPosts } from "../src/check.js";
 import { findConfig, loadConfig } from "../src/config.js";
 import { listPosts } from "../src/posts.js";
-import { init, login } from "../src/login.js";
+import { init, installSkill, login } from "../src/login.js";
 import { accounts, agent, cancel, connect, onlineContext, queueContext, run, schedule, showQueue } from "../src/commands.js";
 
 const HELP = `slotcast <команда> [посты…] [--json] [--yes]
@@ -20,6 +20,7 @@ const HELP = `slotcast <команда> [посты…] [--json] [--yes]
   post-now <id>            опубликовать запланированное сейчас
   run                      один проход агента (публикует то, чьё время подошло)
   agent install|status|uninstall   фоновый агент (macOS)
+  skill install            установить скилл для Claude Code и Codex (~/.claude/skills, ~/.codex/skills)
 
 Проект — папка с slotcast.toml (ищется вверх от текущей).`;
 
@@ -70,6 +71,7 @@ async function main(argv) {
     return 0;
   }
   if (cmd === "init") return init(process.cwd(), args[0]);
+  if (cmd === "skill") return installSkill(args[0]);
   const cfgFile = findConfig();
   if (!cfgFile) {
     console.error("slotcast.toml не найден в этой папке и выше.");
