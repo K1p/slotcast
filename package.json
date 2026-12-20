@@ -1,0 +1,14 @@
+{
+  "name": "slotcast",
+  "version": "0.1.0",
+  "description": "Schedule TikTok posts from your AI console: prepare files by convention, check, schedule.",
+  "type": "module",
+  "bin": { "slotcast": "bin/slotcast.js" },
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test test/" },
+  "license": "MIT",
+  "dependencies": {
+    "smol-toml": "^1.3.1",
+    "yaml": "^2.6.1"
+  }
+}
