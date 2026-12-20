@@ -72,12 +72,18 @@ async function tt(token, endpoint, body) {
 
 export const creatorInfo = (token) => tt(token, "/post/publish/creator_info/query/");
 
+// TikTok: файл до 64 МБ — одним куском; больше — куски по 10 МБ, последний забирает остаток (до 128 МБ).
+export function planChunks(size) {
+  const MB = 1024 * 1024;
+  if (size <= 64 * MB) return { chunk: size, count: 1 };
+  const chunk = 10 * MB;
+  return { chunk, count: Math.floor(size / chunk) };
+}
+
 // Загрузка файлом: init → PUT кусками → publish_id.
 export async function publishFile(token, { file, caption, opts, coverAt }) {
   const size = fs.statSync(file).size;
-  const MIN = 5 * 1024 * 1024, CH = 10 * 1024 * 1024;
-  const chunk = size < MIN ? size : CH;
-  const count = size < MIN ? 1 : Math.floor(size / chunk);
+  const { chunk, count } = planChunks(size);
   const postInfo = {
     title: caption,
     privacy_level: opts.privacy,
