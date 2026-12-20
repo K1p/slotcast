@@ -16,6 +16,7 @@ import { sha256 } from "./video.js";
 const MISSED_AFTER_MS = 2 * 3600e3; // компьютер спал дольше — не публикуем с опозданием, ждём решения
 
 export function connect(config, alias, key) {
+  key = key?.trim();
   if (!alias || !key?.startsWith("sc1_")) {
     console.error(`slotcast connect <алиас> <ключ>\nКлюч выдаётся после входа: ${SERVER}/api/auth/login`);
     return 2;
