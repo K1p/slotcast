@@ -41,12 +41,12 @@ export async function accessToken(config, alias) {
   if (tokenCache.has(alias)) return tokenCache.get(alias);
   const creds = loadCreds(config);
   const cur = creds[alias];
-  if (!cur) throw new Error(`аккаунт «${alias}» не подключён: slotcast connect ${alias} <ключ>`);
+  if (!cur) throw new Error(`account "${alias}" is not connected: slotcast login ${alias}`);
   const r = await fetch(`${SERVER}/api/token`, {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: cur.key }),
   });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(`сервер Slotcast: ${j.error ?? r.status}`);
+  if (!r.ok) throw new Error(`Slotcast server: ${j.error ?? r.status}`);
   if (j.key !== cur.key || j.name !== cur.name) {
     creds[alias] = { ...cur, key: j.key, name: j.name, open_id: j.open_id };
     saveCreds(config, creds);
@@ -111,7 +111,7 @@ export async function publishFile(token, { file, caption, opts, coverAt }) {
         headers: { "Content-Type": "video/mp4", "Content-Length": String(buf.length), "Content-Range": `bytes ${start}-${end}/${size}` },
         body: buf,
       });
-      if (r.status !== 201 && r.status !== 206) throw new Error(`загрузка куска ${i + 1}/${count}: HTTP ${r.status}`);
+      if (r.status !== 201 && r.status !== 206) throw new Error(`upload of chunk ${i + 1}/${count}: HTTP ${r.status}`);
     }
   } finally {
     fs.closeSync(fd);

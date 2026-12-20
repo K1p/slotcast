@@ -35,13 +35,13 @@ export function loadConfig(file) {
   try {
     new Intl.DateTimeFormat("en", { timeZone: tz });
   } catch {
-    errors.push(`timezone «${tz}» не распознан (нужно имя вроде Europe/Moscow)`);
+    errors.push(`timezone "${tz}" is not recognized (use a name like Europe/Berlin)`);
   }
   const accounts = raw.accounts ?? {};
   const slots = raw.slots ?? {};
   for (const [a, t] of Object.entries(slots)) {
     for (const one of [].concat(t)) {
-      if (!/^\d{1,2}:\d{2}$/.test(String(one))) errors.push(`[slots] ${a} = «${one}»: нужно время ЧЧ:ММ`);
+      if (!/^\d{1,2}:\d{2}$/.test(String(one))) errors.push(`[slots] ${a} = "${one}": use HH:MM`);
     }
   }
   const defaults = { ...DEFAULTS, ...(raw.defaults ?? {}) };

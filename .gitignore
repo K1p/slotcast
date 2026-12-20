@@ -3,3 +3,4 @@ node_modules/
 .slotcast/
 .vercel
 .env*
+demo/

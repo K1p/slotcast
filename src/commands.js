@@ -18,14 +18,14 @@ const MISSED_AFTER_MS = 2 * 3600e3; // компьютер спал дольше 
 export function connect(config, alias, key) {
   key = key?.trim();
   if (!alias || !key?.startsWith("sc1_")) {
-    console.error(`slotcast connect <алиас> <ключ>\nКлюч выдаётся после входа: ${SERVER}/api/auth/login`);
+    console.error(`slotcast connect <alias> <key>\nSimpler: slotcast login <alias>`);
     return 2;
   }
-  if (!(alias in config.accounts)) console.log(`! алиаса «${alias}» нет в [accounts] slotcast.toml — добавь его`);
+  if (!(alias in config.accounts)) console.log(`! alias "${alias}" is not in [accounts] of slotcast.toml — add it`);
   const creds = loadCreds(config);
   creds[alias] = { key };
   saveCreds(config, creds);
-  console.log(`✓ ключ сохранён для «${alias}». Проверка: slotcast accounts`);
+  console.log(`✓ key saved for "${alias}". Check: slotcast accounts`);
   return 0;
 }
 
@@ -34,15 +34,15 @@ export async function accounts(config) {
   let bad = 0;
   for (const alias of Object.keys(config.accounts)) {
     if (!creds[alias]) {
-      console.log(`✗ ${alias}: не подключён — ${SERVER}/api/auth/login, затем slotcast connect ${alias} <ключ>`);
+      console.log(`✗ ${alias}: not connected — slotcast login ${alias}`);
       bad++;
       continue;
     }
     try {
       const ci = await creatorInfo(await accessToken(config, alias));
-      console.log(`✓ ${alias}: ${ci.creator_nickname} (@${ci.creator_username}) · видимость: ${ci.privacy_level_options.join(", ")} · до ${ci.max_video_post_duration_sec} с`);
+      console.log(`✓ ${alias}: ${ci.creator_nickname} (@${ci.creator_username}) · privacy: ${ci.privacy_level_options.join(", ")} · up to ${ci.max_video_post_duration_sec} s`);
       if (ci.comment_disabled || ci.duet_disabled || ci.stitch_disabled) {
-        console.log(`    в настройках аккаунта выключены: ${[ci.comment_disabled && "комментарии", ci.duet_disabled && "дуэты", ci.stitch_disabled && "стежки"].filter(Boolean).join(", ")}`);
+        console.log(`    turned off in account settings: ${[ci.comment_disabled && "comments", ci.duet_disabled && "duets", ci.stitch_disabled && "stitches"].filter(Boolean).join(", ")}`);
       }
     } catch (e) {
       console.log(`✗ ${alias}: ${e.message}`);
@@ -84,18 +84,18 @@ export async function schedule(config, files, { yes, printReport }) {
   if (!rep.ok) return 1;
   const missing = rep.results.filter((r) => !creators || !creators[r.account]);
   if (missing.length) {
-    console.log(`\nНе подключены: ${[...new Set(missing.map((r) => r.account))].join(", ")} — slotcast connect <алиас> <ключ>.`);
+    console.log(`\nNot connected: ${[...new Set(missing.map((r) => r.account))].join(", ")} — slotcast login <alias>.`);
     return 1;
   }
   if (!yes) {
     if (!process.stdin.isTTY) {
-      console.log("\nПодтверди: повтори команду с --yes (после того как пользователь проверил список выше).");
+      console.log("\nTo confirm, run again with --yes (after the user has reviewed the list above).");
       return 1;
     }
     const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-    const ans = (await rl.question(`\nПоставить в очередь ${rep.results.length} публ.? Видео уйдут в TikTok в указанное время. [y/N] `)).trim().toLowerCase();
+    const ans = (await rl.question(`\nSchedule ${rep.results.length} post(s)? The videos will be published to TikTok at the times above. [y/N] `)).trim().toLowerCase();
     rl.close();
-    if (ans !== "y" && ans !== "yes" && ans !== "д" && ans !== "да") return 1;
+    if (ans !== "y" && ans !== "yes") return 1;
   }
   const q = loadQueue(config).filter((x) => !ids.includes(x.id) || !["scheduled", "failed", "missed", "cancelled"].includes(x.status));
   for (const r of rep.results) {
@@ -105,14 +105,14 @@ export async function schedule(config, files, { yes, printReport }) {
     });
   }
   saveQueue(config, q);
-  console.log(`\n✓ В очереди: ${rep.results.length}. Публикует агент: slotcast agent status`);
+  console.log(`\n✓ Scheduled: ${rep.results.length}. The agent publishes them on time: slotcast agent status`);
   return 0;
 }
 
 export function showQueue(config) {
   const q = loadQueue(config).sort((a, b) => a.at.localeCompare(b.at));
   if (!q.length) {
-    console.log("Очередь пуста.");
+    console.log("The queue is empty.");
     return 0;
   }
   const icon = { scheduled: "◷", publishing: "↑", published: "✓", failed: "✗", missed: "!", cancelled: "–" };
@@ -128,12 +128,12 @@ export function cancel(config, id) {
   const q = loadQueue(config);
   const x = q.find((i) => i.id === id && i.status === "scheduled");
   if (!x) {
-    console.error(`«${id}» нет среди запланированных.`);
+    console.error(`"${id}" is not scheduled.`);
     return 1;
   }
   x.status = "cancelled";
   saveQueue(config, q);
-  console.log(`✓ снято: ${id}`);
+  console.log(`✓ cancelled: ${id}`);
   return 0;
 }
 
@@ -179,16 +179,16 @@ export async function run(config, { onlyId } = {}) {
       if (onlyId ? x.id !== onlyId : new Date(x.at).getTime() > now) continue;
       if (!onlyId && now - new Date(x.at).getTime() > MISSED_AFTER_MS) {
         x.status = "missed";
-        x.error = "время прошло больше 2 ч назад (компьютер спал?) — slotcast post-now или schedule заново";
+        x.error = "more than 2 h late (was the computer asleep?) — slotcast post-now or schedule again";
         save();
-        log(config, `! ${x.id}: пропущено`);
+        log(config, `! ${x.id}: missed`);
         continue;
       }
       try {
-        if (!fs.existsSync(x.video) || sha256(x.video) !== x.sha256) throw new Error("видео изменилось или пропало после проверки — запусти check и schedule заново");
+        if (!fs.existsSync(x.video) || sha256(x.video) !== x.sha256) throw new Error("the video changed or disappeared after the check — run check and schedule again");
         const token = await accessToken(config, x.account);
         const ci = await creatorInfo(token); // обязательный запрос перед каждой публикацией
-        if (!ci.privacy_level_options.includes(x.opts.privacy)) throw new Error(`аккаунт больше не разрешает ${x.opts.privacy}`);
+        if (!ci.privacy_level_options.includes(x.opts.privacy)) throw new Error(`the account no longer allows ${x.opts.privacy}`);
         x.status = "publishing";
         x.started = new Date().toISOString();
         save();
@@ -222,7 +222,7 @@ async function poll(config, x, save) {
       const h = loadHistory(config);
       h.push({ id: x.id, account: x.account, sha256: x.sha256, at: x.published, url: x.url ?? null });
       saveHistory(config, h);
-      log(config, `✓ ${x.id} опубликовано${x.url ? ` ${x.url}` : ""}`);
+      log(config, `✓ ${x.id} published${x.url ? ` ${x.url}` : ""}`);
       return;
     }
     if (s.status === "FAILED") {
@@ -234,13 +234,13 @@ async function poll(config, x, save) {
     }
     await new Promise((r) => setTimeout(r, 5000));
   }
-  log(config, `… ${x.id}: TikTok ещё обрабатывает, проверю в следующий проход`);
+  log(config, `… ${x.id}: TikTok is still processing, will check on the next pass`);
 }
 
 // launchd (macOS): `slotcast run` раз в минуту в папке проекта.
 export function agent(config, sub) {
   if (process.platform !== "darwin") {
-    console.error("Пока агент ставится только на macOS. На Linux/Windows — запускай `slotcast run` раз в минуту через cron / Планировщик.");
+    console.error("The agent installer supports macOS for now. On Linux/Windows run `slotcast run` every minute with cron / Task Scheduler.");
     return 2;
   }
   const label = `app.slotcast.${crypto.createHash("sha1").update(config.root).digest("hex").slice(0, 10)}`;
@@ -269,7 +269,7 @@ export function agent(config, sub) {
       execFileSync("launchctl", ["bootout", `gui/${uid}/${label}`], { stdio: "ignore" });
     } catch {}
     execFileSync("launchctl", ["bootstrap", `gui/${uid}`, plist]);
-    console.log(`✓ агент установлен (${label}), проверяет очередь раз в минуту. Лог: ${path.relative(process.cwd(), path.join(config.root, ".slotcast", "agent.log"))}`);
+    console.log(`✓ agent installed (${label}), checks the queue every minute. Log: ${path.relative(process.cwd(), path.join(config.root, ".slotcast", "agent.log"))}`);
     return 0;
   }
   if (sub === "uninstall") {
@@ -277,7 +277,7 @@ export function agent(config, sub) {
       execFileSync("launchctl", ["bootout", `gui/${uid}/${label}`], { stdio: "ignore" });
     } catch {}
     fs.rmSync(plist, { force: true });
-    console.log("✓ агент удалён");
+    console.log("✓ agent removed");
     return 0;
   }
   let running = false;
@@ -285,7 +285,7 @@ export function agent(config, sub) {
     execFileSync("launchctl", ["print", `gui/${uid}/${label}`], { stdio: "ignore" });
     running = true;
   } catch {}
-  console.log(running ? `✓ агент работает (${label})` : "✗ агент не установлен: slotcast agent install");
+  console.log(running ? `✓ agent is running (${label})` : "✗ agent is not installed: slotcast agent install");
   const lf = path.join(config.root, ".slotcast", "agent.log");
   if (fs.existsSync(lf)) console.log(fs.readFileSync(lf, "utf8").trim().split("\n").slice(-5).join("\n"));
   return running ? 0 : 1;

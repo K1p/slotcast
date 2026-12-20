@@ -19,15 +19,15 @@ export function readPost(file, config) {
   const errors = [];
   const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(text);
   if (!m) {
-    return { id, file, errors: ["нет блока --- … --- с полями в начале файла"], meta: {}, caption: text.trim() };
+    return { id, file, errors: ["no --- … --- front matter at the top of the file"], meta: {}, caption: text.trim() };
   }
   let meta = {};
   try {
     meta = YAML.parse(m[1]) ?? {};
   } catch (e) {
-    errors.push(`поля не читаются как YAML: ${e.message.split("\n")[0]}`);
+    errors.push(`front matter is not valid YAML: ${e.message.split("\n")[0]}`);
   }
-  for (const k of Object.keys(meta)) if (!KNOWN.has(k)) errors.push(`неизвестное поле «${k}»`);
+  for (const k of Object.keys(meta)) if (!KNOWN.has(k)) errors.push(`unknown field "${k}"`);
   const opts = { ...config.defaults };
   for (const k of Object.keys(config.defaults)) if (k in meta) opts[k] = meta[k];
   return {

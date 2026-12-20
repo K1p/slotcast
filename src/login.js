@@ -40,7 +40,7 @@ function catchKey(timeoutMs = 5 * 60e3) {
       });
     });
     server.listen(0, "127.0.0.1");
-    setTimeout(() => reject(new Error("вход не завершён за 5 минут")), timeoutMs).unref();
+    setTimeout(() => reject(new Error("login was not completed within 5 minutes")), timeoutMs).unref();
   });
   const ready = new Promise((r) => server.on("listening", r)).then(() => ({
     url: `${SERVER}/api/auth/login?` + new URLSearchParams({ cb: `http://127.0.0.1:${server.address().port}/cb`, ln }),
@@ -66,12 +66,12 @@ function ensureAccount(file, alias, handle) {
 
 export async function login(config, alias) {
   if (!alias || !/^[a-z][\w-]*$/i.test(alias)) {
-    console.error("slotcast login <алиас>   — например: slotcast login main");
+    console.error("slotcast login <alias>   — for example: slotcast login main");
     return 2;
   }
   const { ready, result } = catchKey();
   const { url } = await ready;
-  console.log(`Открываю браузер для входа в TikTok («${alias}»)…\nЕсли не открылся: ${url}`);
+  console.log(`Opening the browser to connect TikTok ("${alias}")…\nIf it did not open: ${url}`);
   openBrowser(url);
   const key = await result;
   const creds = loadCreds(config);
@@ -79,18 +79,18 @@ export async function login(config, alias) {
   saveCreds(config, creds);
   const ci = await creatorInfo(await accessToken(config, alias));
   ensureAccount(config.file, alias, `@${ci.creator_username}`);
-  console.log(`✓ ${alias}: ${ci.creator_nickname} (@${ci.creator_username}) подключён · видимость: ${ci.privacy_level_options.join(", ")}`);
+  console.log(`✓ ${alias}: ${ci.creator_nickname} (@${ci.creator_username}) connected · privacy: ${ci.privacy_level_options.join(", ")}`);
   return 0;
 }
 
-const TEMPLATE = (tz) => `# Slotcast — публикация в TikTok по расписанию. Документация: ${SERVER}
+const TEMPLATE = (tz) => `# Slotcast — scheduled TikTok posts. Docs: ${SERVER}
 timezone = "${tz}"
-min_gap_hours = 20          # не чаще одного ролика в сутки на аккаунт
-lead_minutes = 10           # не раньше чем через N минут после schedule
+min_gap_hours = 20          # at most one post per account per this many hours
+lead_minutes = 5            # earliest post time, minutes after schedule
 
-[accounts]                  # заполняется командой slotcast login <алиас>
+[accounts]                  # filled in by: slotcast login <alias>
 
-[slots]                     # время по умолчанию, если в посте нет at, например:
+[slots]                     # default times when a post has no "at", e.g.:
 # main = "18:00"
 
 [defaults]
@@ -104,12 +104,12 @@ branded = false
 
 export async function init(dir, alias) {
   const file = path.join(dir, CONFIG_NAME);
-  if (fs.existsSync(file)) console.log(`slotcast.toml уже есть: ${file}`);
+  if (fs.existsSync(file)) console.log(`slotcast.toml already exists: ${file}`);
   else {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
     fs.writeFileSync(file, TEMPLATE(tz));
     fs.mkdirSync(path.join(dir, "posts"), { recursive: true });
-    console.log(`✓ создан slotcast.toml (пояс ${tz}) и папка posts/`);
+    console.log(`✓ created slotcast.toml (timezone ${tz}) and posts/`);
   }
   const gi = path.join(dir, ".gitignore");
   if (fs.existsSync(path.join(dir, ".git")) || fs.existsSync(gi)) {
@@ -118,11 +118,11 @@ export async function init(dir, alias) {
   }
   if (!alias && process.stdin.isTTY) {
     const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-    alias = (await rl.question("Подключить TikTok-аккаунт сейчас? Алиас (например main) или Enter — позже: ")).trim();
+    alias = (await rl.question("Connect a TikTok account now? Alias (e.g. main), or Enter to skip: ")).trim();
     rl.close();
   }
   if (!alias) {
-    console.log("Подключить позже: slotcast login <алиас>");
+    console.log("Connect later: slotcast login <alias>");
     return 0;
   }
   return login(loadConfig(file), alias);
@@ -145,6 +145,6 @@ export function installSkill(sub) {
     console.log(`✓ ${path.join("~", base, "skills", "slotcast", "SKILL.md")}`);
     n++;
   }
-  if (!n) console.log("Не нашёл ~/.claude и ~/.codex. Скопируй skill/slotcast/SKILL.md в папку скиллов своего агента.");
+  if (!n) console.log("No ~/.claude or ~/.codex found. Copy skill/slotcast/SKILL.md to your agent's skills folder.");
   return 0;
 }

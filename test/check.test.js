@@ -27,7 +27,7 @@ test("чистый пост получает ближайший слот", () =>
   const [r] = run(post("ok", "account: ru\nvideo: ../v.mp4"));
   assert.deepEqual(r.errors, []);
   assert.equal(r.atLocal, "2026-12-20 18:00");
-  assert.ok(r.warnings.some((w) => w.includes("ниже 720p")));
+  assert.ok(r.warnings.some((w) => w.includes("below 720p")));
 });
 
 test("второй пост в тот же аккаунт уходит на следующий день, явное время рядом — ошибка", () => {
@@ -35,14 +35,14 @@ test("второй пост в тот же аккаунт уходит на сл
     post("c", 'account: ru\nvideo: ../v.mp4\nat: "2026-12-20 20:00"'));
   assert.equal(a.atLocal, "2026-12-20 18:00");
   assert.equal(b.atLocal, "2026-12-21 18:00");
-  assert.ok(c.errors.some((e) => e.includes("ближе 20 ч")));
-  assert.ok(b.errors.some((e) => e.includes("тот же файл")));
+  assert.ok(c.errors.some((e) => e.includes("less than 20 h")));
+  assert.ok(b.errors.some((e) => e.includes("the same file")));
 });
 
 test("ошибки: аккаунт, файл, время в прошлом, подпись, privacy", () => {
   const [r] = run(post("bad", 'account: en\nvideo: ../nope.mp4\nat: "2026-12-19 18:00"\nprivacy: ALL', "x".repeat(2201)));
   const all = r.errors.join(" | ");
-  for (const s of ["аккаунт «en»", "файл не найден", "privacy «ALL»", "2201 символов"]) assert.ok(all.includes(s), s);
+  for (const s of ["account \"en\"", "file not found", "privacy \"ALL\"", "2201 characters"]) assert.ok(all.includes(s), s);
 });
 
 test("ограничения аккаунта из creator_info", () => {
@@ -52,7 +52,7 @@ test("ограничения аккаунта из creator_info", () => {
     max_video_post_duration_sec: 3,
   } } }).results;
   const all = r.errors.join(" | ");
-  for (const s of ["PUBLIC_TO_EVERYONE", "дуэты", "допускает 3 с"]) assert.ok(all.includes(s), s);
+  for (const s of ["PUBLIC_TO_EVERYONE", "duets", "allows 3 s"]) assert.ok(all.includes(s), s);
 });
 
 test("время в поясе проекта", () => {
