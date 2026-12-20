@@ -12,10 +12,22 @@ Prepare videos and captions as files, run one check, and Slotcast publishes each
 
 ## Install
 
+### In Claude Code (recommended)
+
+```
+/plugin install slotcast --marketplace K1p/slotcast
+/slotcast:setup
+```
+
+`/slotcast:setup` installs the CLI, creates `slotcast.toml` in your project, connects your TikTok account (approve in the browser), asks for your timezone and posting times, and installs the background agent. After that just ask Claude, e.g. *"schedule the videos in renders/ to TikTok, one per day"*.
+
+### Terminal, Codex or any other agent
+
 Requires Node.js 20+ and `ffprobe` (part of ffmpeg).
 
 ```sh
-git clone https://github.com/K1p/slotcast && cd slotcast && npm install && npm link
+npm install -g github:K1p/slotcast
+slotcast skill install      # optional: skill for Claude Code (~/.claude/skills) and Codex (~/.codex/skills)
 ```
 
 ## Quick start

@@ -32,7 +32,7 @@
   "files": [
     "bin",
     "src",
-    "skill",
+    "plugin",
     "README.md",
     "LICENSE"
   ]

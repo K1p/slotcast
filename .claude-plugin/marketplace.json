@@ -1,0 +1,12 @@
+{
+  "name": "slotcast",
+  "owner": { "name": "Alexey Sukhov", "url": "https://github.com/K1p" },
+  "plugins": [
+    {
+      "name": "slotcast",
+      "source": "./plugin",
+      "description": "Schedule TikTok posts from Claude Code: set up the project, connect TikTok, check and schedule videos.",
+      "category": "productivity"
+    }
+  ]
+}

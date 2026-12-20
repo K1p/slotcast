@@ -1,0 +1,10 @@
+{
+  "name": "slotcast",
+  "description": "Schedule TikTok posts from Claude Code: set up the project, connect TikTok, check and schedule videos.",
+  "version": "0.1.0",
+  "author": { "name": "Alexey Sukhov", "url": "https://github.com/K1p" },
+  "homepage": "https://slotcast-kappa.vercel.app",
+  "repository": "https://github.com/K1p/slotcast",
+  "license": "MIT",
+  "keywords": ["tiktok", "scheduler", "video"]
+}

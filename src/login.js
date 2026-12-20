@@ -134,7 +134,7 @@ export function installSkill(sub) {
     console.error("slotcast skill install");
     return 2;
   }
-  const src = new URL("../skill/slotcast/SKILL.md", import.meta.url).pathname;
+  const src = new URL("../plugin/skills/slotcast/SKILL.md", import.meta.url).pathname;
   const home = process.env.HOME ?? "";
   let n = 0;
   for (const base of [".claude", ".codex"]) {
@@ -145,6 +145,6 @@ export function installSkill(sub) {
     console.log(`✓ ${path.join("~", base, "skills", "slotcast", "SKILL.md")}`);
     n++;
   }
-  if (!n) console.log("No ~/.claude or ~/.codex found. Copy skill/slotcast/SKILL.md to your agent's skills folder.");
+  if (!n) console.log("No ~/.claude or ~/.codex found. Copy plugin/skills/slotcast/SKILL.md to your agent's skills folder.");
   return 0;
 }
