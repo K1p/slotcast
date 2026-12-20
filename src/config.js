@@ -38,7 +38,6 @@ export function loadConfig(file) {
     errors.push(`timezone «${tz}» не распознан (нужно имя вроде Europe/Moscow)`);
   }
   const accounts = raw.accounts ?? {};
-  if (!Object.keys(accounts).length) errors.push("в [accounts] нет ни одного аккаунта");
   const slots = raw.slots ?? {};
   for (const [a, t] of Object.entries(slots)) {
     for (const one of [].concat(t)) {

@@ -4,11 +4,14 @@ import path from "node:path";
 import { checkPosts } from "../src/check.js";
 import { findConfig, loadConfig } from "../src/config.js";
 import { listPosts } from "../src/posts.js";
+import { init, login } from "../src/login.js";
 import { accounts, agent, cancel, connect, onlineContext, queueContext, run, schedule, showQueue } from "../src/commands.js";
 
 const HELP = `slotcast <команда> [посты…] [--json] [--yes]
 
-  connect <алиас> <ключ>   сохранить ключ подключения (выдаётся после входа на сайте)
+  init [алиас]             создать slotcast.toml и posts/, подключить аккаунт
+  login <алиас>            подключить TikTok-аккаунт через браузер
+  connect <алиас> <ключ>   подключить по ключу вручную (если браузер на другой машине)
   accounts                 подключённые аккаунты и их ограничения в TikTok
   check [posts…]           проверить публикации (по умолчанию все posts/*.md)
   schedule [posts…]        проверить и поставить в очередь (подтверждение или --yes)
@@ -66,6 +69,7 @@ async function main(argv) {
     console.log(HELP);
     return 0;
   }
+  if (cmd === "init") return init(process.cwd(), args[0]);
   const cfgFile = findConfig();
   if (!cfgFile) {
     console.error("slotcast.toml не найден в этой папке и выше.");
@@ -96,6 +100,7 @@ async function main(argv) {
   }
   const files = () => (args.length ? args.map((a) => path.resolve(a)) : listPosts(config.postsDir));
   switch (cmd) {
+    case "login": return login(config, args[0]);
     case "connect": return connect(config, args[0], args[1]);
     case "accounts": return accounts(config);
     case "schedule": return schedule(config, files(), { yes, printReport });

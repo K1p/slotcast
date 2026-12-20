@@ -1,5 +1,5 @@
 import { seal, verifyState } from "../../lib/seal.js";
-import { REDIRECT, tokenRequest, userInfo } from "../../lib/tiktok.js";
+import { LOCAL_CB, REDIRECT, tokenRequest, userInfo } from "../../lib/tiktok.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -23,6 +23,17 @@ export default async function handler(req, res) {
     const user = await userInfo(tok.access_token);
     const key = seal({ o: tok.open_id, r: tok.refresh_token, n: user.display_name ?? "", t: Date.now() });
     res.setHeader("Set-Cookie", "sc_state=; Path=/api/auth; Max-Age=0");
+    if (st.cb && LOCAL_CB.test(st.cb)) {
+      // Возврат в терминал: форма POST на локальный сервер CLI, ключ не попадает в адресную строку и историю.
+      return page(res, 200, "Connected", `
+<h1>Connected${user.display_name ? `: ${esc(user.display_name)}` : ""}</h1>
+<p>Returning to your terminal…</p>
+<form id="f" method="post" action="${esc(st.cb)}">
+<input type="hidden" name="key" value="${esc(key)}"><input type="hidden" name="ln" value="${esc(st.ln)}">
+<button class="btn">Continue</button></form>
+<p class="dim">If nothing happens, press Continue. If it still fails, run <code>slotcast login</code> again.</p>
+<script>document.getElementById("f").submit()</script>`);
+    }
     return page(res, 200, "Connected", `
 <h1>Connected${user.display_name ? `: ${esc(user.display_name)}` : ""}</h1>
 ${user.avatar_url ? `<p><img src="${esc(user.avatar_url)}" alt="" width="72" height="72" style="border-radius:50%"></p>` : ""}
