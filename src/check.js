@@ -46,7 +46,8 @@ export function checkPosts(config, files, ctx = {}) {
   const results = [];
   const taken = [...queue]; // занятые времена: очередь + уже проверенные посты
   const gapMs = config.minGapHours * 3600e3;
-  const earliest = new Date(now.getTime() + LIMITS.leadMinutes * 60e3);
+  const lead = config.leadMinutes ?? LIMITS.leadMinutes;
+  const earliest = new Date(now.getTime() + lead * 60e3);
   const seenHashes = new Map();
 
   for (const file of files) {
@@ -135,7 +136,7 @@ export function checkPosts(config, files, ctx = {}) {
       if (!t) errors.push(`at «${post.at}»: нужно «ГГГГ-ММ-ДД ЧЧ:ММ» (${config.timezone})`);
       else {
         r.at = t;
-        if (t < earliest) errors.push(`время ${post.at} уже прошло или ближе ${LIMITS.leadMinutes} мин`);
+        if (t < earliest) errors.push(`время ${post.at} уже прошло или ближе ${lead} мин`);
         const clash = sameAcc(t);
         if (clash.length) errors.push(`ближе ${config.minGapHours} ч к ${clash.map((c) => `${c.id} (${formatLocal(c.at, config.timezone)})`).join(", ")}`);
       }

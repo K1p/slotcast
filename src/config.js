@@ -55,6 +55,7 @@ export function loadConfig(file) {
     defaults,
     postsDir: path.resolve(path.dirname(file), raw.posts_dir ?? "posts"),
     minGapHours: raw.min_gap_hours ?? 20,
+    leadMinutes: raw.lead_minutes ?? 10,
     errors,
   };
 }
