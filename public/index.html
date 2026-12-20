@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slotcast — schedule TikTok posts from your AI console</title><link rel="icon" href="/icon.png"><link rel="stylesheet" href="/style.css"></head>
+<body><main>
+<div class="logo"><img src="/icon.png" alt="">Slotcast</div>
+<h1>Schedule TikTok posts from your computer</h1>
+<p class="dim">Prepare videos and captions as files, run one check, and Slotcast publishes each video at its time — from Claude Code, Codex, any AI console or a plain terminal.</p>
+<h2>How it works</h2>
+<ol>
+<li><b>Connect</b> your TikTok accounts and get an API key.</li>
+<li><b>Prepare</b> a <code>slotcast.toml</code> with your accounts and time slots, and one <code>posts/&lt;id&gt;.md</code> per video: the video path and the caption.</li>
+<li><b>Check</b> — <code>slotcast check</code> validates every video, caption, account setting and time slot and tells you exactly what to fix. You see the account, time, visibility and caption of every post before anything is queued.</li>
+<li><b>Schedule</b> — <code>slotcast schedule</code>. At the slot, the Slotcast agent on your computer uploads the video directly to TikTok. Your videos never pass through our servers.</li>
+</ol>
+<pre>---
+account: main
+video: ../out/episode42.mp4
+---
+Why the next lane is always faster
+
+#math #traffic</pre>
+<p><a class="btn" href="/api/auth/login">Connect TikTok account</a></p>
+<p class="dim">Free. Built by the authors of the science channels
+<a href="https://www.youtube.com/@mathproofs-m3e">@mathproofs-m3e</a> and <a href="https://www.youtube.com/@mathproofaminute">@mathproofaminute</a>, who needed exactly this.</p>
+<footer><a href="/terms">Terms of Service</a> · <a href="/privacy">Privacy Policy</a> · Slotcast is not affiliated with TikTok.</footer>
+</main></body></html>
