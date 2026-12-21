@@ -8,7 +8,7 @@ Prepare videos and captions as files, run one check, and Slotcast publishes each
 - **Your videos stay on your computer.** At the scheduled time a local agent uploads the file directly to TikTok.
 - **The server stores nothing.** It only performs the TikTok OAuth exchange (the client secret must live server-side) and turns your encrypted connection key into short-lived access tokens.
 
-> **Status:** the Slotcast TikTok app is under TikTok's review. Until it is approved, TikTok only allows posting to **private** accounts.
+> **Status:** the Slotcast app is approved by TikTok (December 2026). You can connect your own TikTok accounts, several per project. TikTok's own API limits still apply.
 
 ## Install
 

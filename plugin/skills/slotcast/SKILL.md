@@ -10,7 +10,7 @@ description: Schedule and publish TikTok videos with the slotcast CLI — set up
 ## Setup (once per project)
 
 1. `slotcast init` — creates `slotcast.toml` and `posts/`, offers to connect an account.
-2. `slotcast login <alias>` — opens the browser, the user approves in TikTok, the terminal picks up the connection and adds `<alias> = "@username"` to `[accounts]`. Tell the user to approve in the browser; do not ask them to copy keys.
+2. `slotcast login <alias>` — opens the browser, the user approves in TikTok, the terminal picks up the connection and adds `<alias> = "@username"` to `[accounts]`. Tell the user to approve in the browser; do not ask them to copy keys. TikTok connects whichever account is signed in to the browser, so with several accounts have the user switch to the right one first, and check the `@username` that `login` prints.
 3. Set default time slots in `[slots]` (`alias = "18:00"` or a list) and the `timezone`.
 4. `slotcast agent install` — background agent (macOS launchd) that publishes on time. The computer must be awake at the slot; posts more than 2 h late are marked `missed`.
 
@@ -35,8 +35,8 @@ Caption body…
 
 ## Workflow
 
-1. Write or generate `posts/*.md`.
-2. `slotcast check [posts…]` — validates video (format, codec, duration vs the account limit, fps, size), caption (≤ 2200 chars), account settings from TikTok (allowed privacy, disabled comments/duet/stitch), time (future, ≥ min_gap_hours apart per account). Exit code 1 = something to fix; fix it or tell the user exactly what.
+1. Write or generate `posts/*.md`. For several accounts, make one post file per account.
+2. `slotcast check [posts/<id>.md …]` (file paths, not bare ids; no arguments = all posts) — validates video (format, codec, duration vs the account limit, fps, size), caption (≤ 2200 chars), account settings from TikTok (allowed privacy, disabled comments/duet/stitch), time (future, ≥ min_gap_hours apart per account). Exit code 1 = something to fix; fix it or tell the user exactly what.
 3. Show the user the check table (account, time, privacy, flags, caption) and get an explicit "yes". This consent is required by TikTok — never skip it.
 4. `slotcast schedule [posts…] --yes` — only after the user said yes.
 5. `slotcast queue` — statuses: ◷ scheduled, ↑ publishing, ✓ published (with link), ✗ failed (reason), ! missed.
@@ -46,5 +46,9 @@ Caption body…
 
 - Never schedule without showing the check output and getting the user's confirmation.
 - Do not print or paste connection keys; `.slotcast/` holds them — keep it out of git.
-- Before the Slotcast app is approved by TikTok, it can only post to private accounts (error `unaudited_client_can_only_post_to_private_accounts`).
+- After scheduling, do not re-render or replace the video file: the agent compares its checksum and refuses a changed file. Cancel and schedule again instead.
+- Editing `posts/<id>.md` after scheduling does not change the queued post. Cancel and schedule again.
+- Slotcast does not see posts made or scheduled in TikTok itself. Ask the user what is already there to avoid duplicates and clashing times.
+- `Refresh token is invalid or expired` → the user reconnects with `slotcast login <alias>`.
+- `unaudited_client_can_only_post_to_private_accounts` is a restriction TikTok puts on the Slotcast app, not a problem with the post. Do not retry or change the user's privacy settings; tell the user and point them to https://github.com/K1p/slotcast/issues.
 - `--json` on `check` gives machine-readable results.
