@@ -44,3 +44,32 @@ export function readPost(file, config) {
     errors,
   };
 }
+
+// Записать значения со страницы preview в файл поста. Остальные поля и комментарии в YAML не трогаем.
+export function savePost(file, v) {
+  const text = fs.readFileSync(file, "utf8").replace(/^\uFEFF/, "");
+  const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(text);
+  const doc = m ? YAML.parseDocument(m[1]) : null;
+  if (!doc || doc.errors.length) throw new Error(`${path.basename(file)}: fix the front matter in the file first`);
+  const quoted = (s) => {
+    const n = doc.createNode(s);
+    n.type = "QUOTE_DOUBLE"; // без кавычек YAML разберёт время как дату
+    return n;
+  };
+  const put = (k, val) => {
+    if (doc.get(k) !== val) doc.set(k, k === "at" ? quoted(val) : val);
+  };
+  if (v.at) put("at", v.at.replace("T", " "));
+  if (v.coverAt != null) put("cover_at", v.coverAt);
+  else doc.delete("cover_at");
+  if (v.privacy) put("privacy", v.privacy);
+  for (const k of ["comments", "duet", "stitch"]) put(k, !!v[k]);
+  if (v.ai_generated || doc.has("ai_generated")) put("ai_generated", !!v.ai_generated);
+  for (const k of ["branded", "brand_organic"]) {
+    const on = !!v.disclose && !!v[k];
+    if (on || doc.has(k)) put(k, on);
+  }
+  const tmp = `${file}.tmp`;
+  fs.writeFileSync(tmp, `---\n${doc.toString({ lineWidth: 0 }).trimEnd()}\n---\n${String(v.caption ?? "").trim()}\n`);
+  fs.renameSync(tmp, file);
+}

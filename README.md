@@ -3,8 +3,8 @@
 Schedule TikTok posts from your computer — from a terminal or an AI assistant (Claude Code, Codex, …).
 Prepare videos and captions as files, run one check, and Slotcast publishes each video at its time through TikTok's official Content Posting API.
 
-- **Convention, not UI.** A project is a folder with `slotcast.toml` and one `posts/<id>.md` per video.
-- **`check` instead of a preview.** Every video, caption, account setting and time slot is validated before anything is queued.
+- **Files first.** A project is a folder with `slotcast.toml` and one `posts/<id>.md` per video.
+- **You approve every post.** `slotcast preview` opens a local page with the whole week: watch each video, edit captions and times, choose the settings, fix what is highlighted, then schedule. Your edits are saved back to the files.
 - **Your videos stay on your computer.** At the scheduled time a local agent uploads the file directly to TikTok.
 - **The server stores nothing.** It only performs the TikTok OAuth exchange (the client secret must live server-side) and turns your encrypted connection key into short-lived access tokens.
 
@@ -57,7 +57,7 @@ Then:
 
 ```sh
 slotcast check              # validate; exit code 1 = something to fix
-slotcast schedule           # shows the table and asks to confirm
+slotcast preview            # opens a local page: review, edit, schedule
 slotcast agent install      # background agent (macOS launchd), publishes on time
 slotcast queue              # ◷ scheduled · ↑ publishing · ✓ published · ✗ failed · ! missed
 ```
@@ -71,7 +71,7 @@ slotcast queue              # ◷ scheduled · ↑ publishing · ✓ published �
 | `connect <alias> <key>` | connect with a key manually (browser on another machine) |
 | `accounts` | connected accounts and their TikTok settings (`creator_info`) |
 | `check [posts…]` | validate posts |
-| `schedule [posts…] [--yes]` | validate and queue after confirmation |
+| `preview [posts…] [--no-open]` | review, edit and schedule posts on a local page (default: posts not queued yet) |
 | `queue`, `cancel <id>`, `post-now <id>` | manage the queue |
 | `run` | one agent pass (what `agent install` runs every minute) |
 | `agent install\|status\|uninstall` | background agent (macOS) |
@@ -84,6 +84,12 @@ slotcast queue              # ◷ scheduled · ↑ publishing · ✓ published �
 - **Account:** connected; privacy level allowed; comments/duet/stitch not enabled where the account disabled them; branded content not private.
 - **Time:** in the future; at least `min_gap_hours` between posts of one account; free slot if `at` is omitted.
 - **Duplicates:** the same file twice in one check, or already posted to that account.
+
+## The preview page
+
+The page runs on `127.0.0.1` only and closes with the command. Caption, time, cover and the AI label are filled in from the post file. Who can see the post, comments, Duet, Stitch and commercial disclosure always start empty and are chosen by you on the page, even if the file has values: [TikTok requires this](https://developers.tiktok.com/doc/content-sharing-guidelines). "Set for all posts" fills them for the whole list at once.
+
+Nothing is queued until you press **Schedule**. The page then shows the publishing status of each post.
 
 ## Configuration — `slotcast.toml`
 
@@ -98,7 +104,7 @@ main = "@yourname"
 [slots]                  # default times when a post has no `at`
 main = ["12:00", "18:00"]
 
-[defaults]
+[defaults]               # used by `check`; on the preview page you choose these yourself
 privacy = "PUBLIC_TO_EVERYONE"   # or MUTUAL_FOLLOW_FRIENDS, FOLLOWER_OF_CREATOR, SELF_ONLY
 comments = true
 duet = false

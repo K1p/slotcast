@@ -5,16 +5,18 @@ import { checkPosts } from "../src/check.js";
 import { findConfig, loadConfig } from "../src/config.js";
 import { listPosts } from "../src/posts.js";
 import { init, installSkill, login } from "../src/login.js";
-import { accounts, agent, cancel, connect, onlineContext, queueContext, run, schedule, showQueue } from "../src/commands.js";
+import { accounts, agent, cancel, connect, onlineContext, queueContext, run, showQueue } from "../src/commands.js";
+import { preview } from "../src/preview.js";
 
-const HELP = `slotcast <command> [posts…] [--json] [--yes]
+const HELP = `slotcast <command> [posts…] [--json]
 
   init [alias]             create slotcast.toml and posts/, connect an account
   login <alias>            connect a TikTok account in the browser
   connect <alias> <key>    connect with a key manually (browser on another machine)
   accounts                 connected accounts and their TikTok settings
   check [posts…]           validate posts (default: all posts/*.md)
-  schedule [posts…]        validate and queue (asks to confirm, or --yes)
+  preview [posts…]         review, edit and schedule posts on a local page
+                           (default: posts not queued yet; --no-open prints the link only)
   queue                    queue and statuses
   cancel <id>              remove from the queue
   post-now <id>            publish a scheduled post now
@@ -63,8 +65,8 @@ function printReport(config, rep) {
 
 async function main(argv) {
   const json = argv.includes("--json");
-  const yes = argv.includes("--yes");
-  const args = argv.filter((a) => a !== "--json" && a !== "--yes");
+  const noOpen = argv.includes("--no-open");
+  const args = argv.filter((a) => !["--json", "--yes", "--no-open"].includes(a));
   const cmd = args.shift();
   if (!cmd || cmd === "help" || cmd === "--help") {
     console.log(HELP);
@@ -100,12 +102,12 @@ async function main(argv) {
     else printReport(config, rep);
     return rep.ok ? 0 : 1;
   }
-  const files = () => (args.length ? args.map((a) => path.resolve(a)) : listPosts(config.postsDir));
   switch (cmd) {
     case "login": return login(config, args[0]);
     case "connect": return connect(config, args[0], args[1]);
     case "accounts": return accounts(config);
-    case "schedule": return schedule(config, files(), { yes, printReport });
+    case "schedule": // прежнее имя команды: подтверждение теперь только на странице
+    case "preview": return preview(config, args.map((a) => path.resolve(a)), { open: !noOpen });
     case "queue": return showQueue(config);
     case "cancel": return cancel(config, args[0]);
     case "post-now": return run(config, { onlyId: args[0] });

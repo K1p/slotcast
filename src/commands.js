@@ -4,8 +4,6 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import readline from "node:readline/promises";
-import { checkPosts } from "./check.js";
 import {
   accessToken, creatorInfo, loadCreds, loadHistory, loadQueue, publishFile, publishStatus,
   saveCreds, saveHistory, saveQueue, SERVER,
@@ -53,7 +51,8 @@ export async function accounts(config) {
 }
 
 // creator_info для аккаунтов, если есть ключи; иначе null (офлайн-проверка).
-export async function onlineContext(config, aliases) {
+// soft: ошибка одного аккаунта не мешает остальным (страница preview покажет её у поста).
+export async function onlineContext(config, aliases, { soft = false } = {}) {
   const creds = loadCreds(config);
   const need = [...new Set(aliases)].filter((a) => creds[a]);
   if (!need.length) return null;
@@ -62,7 +61,9 @@ export async function onlineContext(config, aliases) {
     try {
       creators[a] = await creatorInfo(await accessToken(config, a));
     } catch (e) {
-      if (e.code === "spam_risk_too_many_pending_share" || e.code === "reached_active_user_cap") creators[a] = null;
+      // TikTok просит в таком случае остановить публикацию и предложить попробовать позже
+      if (/^spam_risk|^reached_active_user_cap/.test(e.code ?? "")) creators[a] = { unavailable: `TikTok does not accept posts from this account right now, try again later (${e.code})` };
+      else if (soft) creators[a] = { unavailable: e.message };
       else throw new Error(`${a}: ${e.message}`);
     }
   }
@@ -75,38 +76,17 @@ export function queueContext(config, excludeIds = []) {
     .map((q) => ({ account: q.account, at: q.at, id: q.id }));
 }
 
-export async function schedule(config, files, { yes, printReport }) {
-  const probe = checkPosts(config, files, {});
-  const ids = probe.results.map((r) => r.id);
-  const creators = await onlineContext(config, probe.results.map((r) => r.account).filter(Boolean));
-  const rep = checkPosts(config, files, { queue: queueContext(config, ids), creators: creators ?? undefined });
-  printReport(config, rep);
-  if (!rep.ok) return 1;
-  const missing = rep.results.filter((r) => !creators || !creators[r.account]);
-  if (missing.length) {
-    console.log(`\nNot connected: ${[...new Set(missing.map((r) => r.account))].join(", ")} — slotcast login <alias>.`);
-    return 1;
-  }
-  if (!yes) {
-    if (!process.stdin.isTTY) {
-      console.log("\nTo confirm, run again with --yes (after the user has reviewed the list above).");
-      return 1;
-    }
-    const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-    const ans = (await rl.question(`\nSchedule ${rep.results.length} post(s)? The videos will be published to TikTok at the times above. [y/N] `)).trim().toLowerCase();
-    rl.close();
-    if (ans !== "y" && ans !== "yes") return 1;
-  }
+// Поставить проверенные посты в очередь (вызывается только после подтверждения на странице preview).
+export function enqueue(config, results) {
+  const ids = results.map((r) => r.id);
   const q = loadQueue(config).filter((x) => !ids.includes(x.id) || !["scheduled", "failed", "missed", "cancelled"].includes(x.status));
-  for (const r of rep.results) {
+  for (const r of results) {
     q.push({
       id: r.id, account: r.account, at: r.at.toISOString(), video: r.video, sha256: r.sha256,
       caption: r.caption, opts: r.opts, coverAt: r.coverAt ?? null, status: "scheduled", added: new Date().toISOString(),
     });
   }
   saveQueue(config, q);
-  console.log(`\n✓ Scheduled: ${rep.results.length}. The agent publishes them on time: slotcast agent status`);
-  return 0;
 }
 
 export function showQueue(config) {
@@ -237,13 +217,24 @@ async function poll(config, x, save) {
   log(config, `… ${x.id}: TikTok is still processing, will check on the next pass`);
 }
 
+const agentLabel = (config) => `app.slotcast.${crypto.createHash("sha1").update(config.root).digest("hex").slice(0, 10)}`;
+
+export function agentRunning(config) {
+  try {
+    execFileSync("launchctl", ["print", `gui/${process.getuid()}/${agentLabel(config)}`], { stdio: "ignore" });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // launchd (macOS): `slotcast run` раз в минуту в папке проекта.
 export function agent(config, sub) {
   if (process.platform !== "darwin") {
     console.error("The agent installer supports macOS for now. On Linux/Windows run `slotcast run` every minute with cron / Task Scheduler.");
     return 2;
   }
-  const label = `app.slotcast.${crypto.createHash("sha1").update(config.root).digest("hex").slice(0, 10)}`;
+  const label = agentLabel(config);
   const plist = path.join(os.homedir(), "Library", "LaunchAgents", `${label}.plist`);
   const bin = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..", "bin", "slotcast.js");
   const logFile = path.join(config.root, ".slotcast", "agent.out.log");
@@ -280,11 +271,7 @@ export function agent(config, sub) {
     console.log("✓ agent removed");
     return 0;
   }
-  let running = false;
-  try {
-    execFileSync("launchctl", ["print", `gui/${uid}/${label}`], { stdio: "ignore" });
-    running = true;
-  } catch {}
+  const running = agentRunning(config);
   console.log(running ? `✓ agent is running (${label})` : "✗ agent is not installed: slotcast agent install");
   const lf = path.join(config.root, ".slotcast", "agent.log");
   if (fs.existsSync(lf)) console.log(fs.readFileSync(lf, "utf8").trim().split("\n").slice(-5).join("\n"));

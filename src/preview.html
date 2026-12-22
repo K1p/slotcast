@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slotcast — review posts</title>
+<style nonce="__NONCE__">
+:root{--bg:#0b0d17;--panel:#131728;--field:#1b2036;--line:#2a3150;--fg:#e9ecf5;--dim:#9aa3b8;--acc:#ff3d7f;--btn:#d81b60;--link:#29e3ff;--err:#ff8a8a;--warn:#ffc960;--ok:#5fe0a0;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif}
+a{color:var(--link)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+header{padding:24px 0 12px}
+h1{font-size:24px;line-height:1.2;margin:0 0 4px}
+h2{font-size:16px;margin:0;overflow-wrap:anywhere}
+.dim{color:var(--dim)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:12px 0}
+.week a{display:block;padding:8px 10px;border:1px solid var(--line);border-radius:8px;color:var(--fg);text-decoration:none;font-size:13px;min-width:0}
+.week a:hover{border-color:var(--dim)}
+.week a.bad{border-color:var(--err)}
+.week a.off{opacity:.45}
+.week b,.week span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bulk{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:12px 16px;border:1px solid var(--line);border-radius:10px;margin-bottom:16px}
+.post{display:grid;grid-template-columns:216px minmax(0,1fr) 340px;gap:24px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px;scroll-margin-top:16px}
+.post.off>:not(.main){opacity:.35}
+.post.off .main>:not(.head){opacity:.35}
+video{display:block;width:216px;height:384px;object-fit:contain;background:#000;border-radius:8px}
+.cover{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:13px}
+.main{display:flex;flex-direction:column;gap:12px;min-width:0}
+.head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.who{display:flex;align-items:center;gap:10px}
+.who img{width:36px;height:36px;border-radius:50%}
+.field>label:not(.check),.legend{display:block;font-weight:600;margin-bottom:6px}
+.grow{flex:1;display:flex;flex-direction:column}
+textarea{flex:1;min-height:200px;resize:vertical}
+textarea,select,input[type=datetime-local]{width:100%;background:var(--field);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit}
+.bulk select{width:auto;padding:6px 10px}
+.bad textarea,.bad select,.bad input[type=datetime-local]{border-color:var(--err)}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.count{font-size:13px;color:var(--dim);text-align:right;margin-top:4px}
+.side{display:flex;flex-direction:column;gap:18px}
+.check{display:flex;gap:8px;align-items:flex-start;padding:3px 0;cursor:pointer}
+.check input{width:16px;height:16px;margin:3px 0 0;accent-color:var(--acc);flex:none}
+.check.disabled{color:var(--dim);opacity:.6;cursor:not-allowed}
+.sub{margin:4px 0 0 24px}
+.note{font-size:13px;color:var(--dim);margin:4px 0 0}
+.issue{font-size:13px;margin:6px 0 0;color:var(--err)}
+.issue.warning{color:var(--warn)}
+button{font:inherit;font-weight:600;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--fg);padding:9px 16px;cursor:pointer}
+button.link{border:0;background:none;padding:0;color:var(--link);font-weight:400;font-size:13px}
+button.primary{background:var(--btn);border-color:var(--btn);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+footer{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 0}
+footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px}
+footer p{margin:0}
+.actions{display:flex;gap:10px;flex:none}
+.banner{border:1px solid var(--warn);border-radius:8px;padding:10px 14px;margin:0 0 16px}
+table{width:100%;border-collapse:collapse;margin:16px 0}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.s-published{color:var(--ok)}.s-failed,.s-missed{color:var(--err)}
+@media(max-width:1000px){.post{grid-template-columns:216px minmax(0,1fr)}.side{grid-column:1/-1}.week{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.wrap{padding:0 16px}.post{grid-template-columns:minmax(0,1fr)}footer .wrap{flex-direction:column;align-items:stretch;gap:10px}}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"><header><h1>Loading posts…</h1></header></main>
+<footer id="bar" hidden><div class="wrap">
+  <div><p id="consent"></p><p id="summary" class="note" role="status"></p></div>
+  <div class="actions"><button id="save">Save to files</button><span id="goWrap"><button id="go" class="primary">Schedule</button></span></div>
+</div></footer>
+<script nonce="__NONCE__">
+const token = new URLSearchParams(location.search).get("t");
+const PRIVACY = { PUBLIC_TO_EVERYONE: "Everyone", MUTUAL_FOLLOW_FRIENDS: "Friends", FOLLOWER_OF_CREATOR: "Followers", SELF_ONLY: "Only me" };
+const INTERACT = { comments: "Allow comments", duet: "Allow Duet", stitch: "Allow Stitch" };
+const NEED_BRAND = "You need to indicate if your content promotes yourself, a third party, or both.";
+const NO_PRIVATE = "Branded content visibility cannot be set to private.";
+const $ = (id) => document.getElementById(id);
+const app = $("app");
+let S, V, issues = {}, dirty = false, busy = false, notice = "", seq = 0, checked = 0;
+const cards = {};
+
+function el(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k in e && k !== "list") e[k] = v;
+    else e.setAttribute(k, v);
+  }
+  e.append(...kids.filter((k) => k != null));
+  return e;
+}
+const link = (href, text) => el("a", { href, target: "_blank", rel: "noreferrer" }, text);
+async function api(method, route, body) {
+  const r = await fetch(`${route}?t=${token}`, { method, headers: { "Content-Type": "application/json" }, body: body && JSON.stringify(body) });
+  const j = await r.json();
+  if (!r.ok && !j.issues) throw new Error(j.error || `HTTP ${r.status}`);
+  return j;
+}
+const lost = (e) => (e instanceof TypeError ? "Slotcast is not running any more. Run slotcast preview again." : e.message);
+
+let timer;
+function changed(id) {
+  dirty = true;
+  notice = "";
+  if (id) sync(id);
+  seq++;
+  clearTimeout(timer);
+  timer = setTimeout(recheck, 300);
+  bar();
+}
+async function recheck() {
+  const n = seq;
+  try {
+    const j = await api("POST", "/api/check", { posts: V });
+    if (n !== seq) return;
+    issues = j.issues;
+    checked = n;
+  } catch (e) { notice = lost(e); }
+  paint();
+}
+
+function checkbox(text, on, onchange) {
+  const input = el("input", { type: "checkbox", checked: on, onchange: () => onchange(input.checked) });
+  const label = el("label", { className: "check" }, input, el("span", {}, text));
+  return { label, input, enable(ok, why) { input.disabled = !ok; label.classList.toggle("disabled", !ok); label.title = ok ? "" : why; } };
+}
+// Место для ошибок рядом с полем, к которому они относятся.
+function slot(c, field, ...kids) {
+  const msgs = el("div", { "aria-live": "polite" });
+  const box = el("div", { className: "field" }, ...kids, msgs);
+  c.slots[field] = { box, msgs };
+  return box;
+}
+
+function card(p) {
+  const v = V[p.id], c = { slots: {} };
+  cards[p.id] = c;
+  c.video = p.hasVideo
+    ? el("video", { src: `/video?t=${token}&id=${encodeURIComponent(p.id)}#t=${v.coverAt ?? 0.1}`, controls: true, preload: "metadata", playsInline: true })
+    : el("p", { className: "dim" }, "No video to preview");
+  c.coverText = el("span");
+  const info = p.probe ? `${p.file} · ${Math.round(p.probe.duration)} s · ${p.probe.width}×${p.probe.height}` : p.file || "";
+  const media = el("div", {}, slot(c, "video", c.video, p.hasVideo && el("div", { className: "cover" }, c.coverText,
+    el("button", { type: "button", className: "link", onclick: () => { v.coverAt = Math.round(c.video.currentTime * 10) / 10; changed(p.id); } }, "Use current frame"))),
+    el("p", { className: "note" }, info));
+
+  c.include = checkbox("Include", v.include, (on) => { v.include = on; changed(p.id); });
+  const cr = p.creator;
+  const who = slot(c, "account", el("div", { className: "who" }, cr?.avatar && el("img", { src: cr.avatar, alt: "" }),
+    el("div", {}, el("h2", {}, cr ? cr.nickname : p.handle || p.account || "Unknown account"), el("div", { className: "dim" }, `${cr ? `@${cr.username} · ` : ""}${p.id}`))));
+  const cid = `cap-${p.id}`, pid = `priv-${p.id}`, tid = `at-${p.id}`;
+  c.caption = el("textarea", { id: cid, value: v.caption, oninput: () => { v.caption = c.caption.value; changed(p.id); } });
+  c.count = el("div", { className: "count" });
+  const cap = slot(c, "caption", el("label", { htmlFor: cid }, "Caption"), c.caption, c.count);
+  cap.classList.add("grow");
+  const main = el("div", { className: "main" }, el("div", { className: "head" }, who, c.include.label), slot(c, "file"), cap);
+
+  c.at = el("input", { type: "datetime-local", id: tid, value: v.at.replace(" ", "T"), oninput: () => { v.at = c.at.value.replace("T", " "); changed(p.id); } });
+  c.privacy = el("select", { id: pid, onchange: () => { v.privacy = c.privacy.value; changed(p.id); } },
+    el("option", { value: "", disabled: true }, "Choose…"), ...(cr?.privacy ?? []).map((k) => el("option", { value: k }, PRIVACY[k] || k)));
+  c.inter = {};
+  for (const [k, text] of Object.entries(INTERACT)) {
+    c.inter[k] = checkbox(text, v[k], (on) => { v[k] = on; changed(p.id); });
+    c.inter[k].enable(!!cr?.[k], "Turned off in this account's TikTok settings");
+  }
+  c.disclose = checkbox("Disclose commercial content", v.disclose, (on) => {
+    v.disclose = on;
+    if (!on) v.branded = v.brand_organic = false;
+    changed(p.id);
+  });
+  c.organic = checkbox("Your brand: you are promoting yourself or your own business", v.brand_organic, (on) => { v.brand_organic = on; changed(p.id); });
+  c.branded = checkbox("Branded content: you are promoting another brand or a third party", v.branded, (on) => { v.branded = on; changed(p.id); });
+  c.label = el("p", { className: "note" });
+  c.brandBox = el("div", { className: "sub" }, c.organic.label, c.branded.label, c.label);
+  c.ai = checkbox("AI-generated content", v.ai_generated, (on) => { v.ai_generated = on; changed(p.id); });
+  const side = el("div", { className: "side" },
+    slot(c, "at", el("label", { htmlFor: tid }, "When to post"), c.at, el("p", { className: "note" }, S.timezone)),
+    slot(c, "privacy", el("label", { htmlFor: pid }, "Who can see this post"), c.privacy),
+    slot(c, "interactions", el("div", { className: "legend" }, "Interactions"), ...Object.values(c.inter).map((x) => x.label)),
+    slot(c, "disclosure", c.disclose.label, el("p", { className: "note" }, p.fileBranded ? "The post file marks this video as promotional: turn this on." : "Turn on if this video promotes goods or services in exchange for something of value."), c.brandBox),
+    slot(c, "settings", c.ai.label));
+  c.root = el("article", { className: "post", id: `post-${p.id}` }, media, main, side);
+  return c.root;
+}
+
+// Привести поля карточки в соответствие со значениями.
+function sync(id) {
+  const c = cards[id], v = V[id];
+  c.root.classList.toggle("off", !v.include);
+  c.privacy.value = v.privacy;
+  for (const k in INTERACT) c.inter[k].input.checked = v[k];
+  c.disclose.input.checked = v.disclose;
+  c.organic.input.checked = v.brand_organic;
+  c.branded.input.checked = v.branded;
+  c.brandBox.hidden = !v.disclose;
+  c.branded.enable(v.privacy !== "SELF_ONLY", NO_PRIVATE);
+  const only = [...c.privacy.options].find((o) => o.value === "SELF_ONLY");
+  if (only) { only.disabled = v.branded; only.title = v.branded ? NO_PRIVATE : ""; only.textContent = v.branded ? "Only me (not available for branded content)" : "Only me"; }
+  c.privacy.title = v.branded ? NO_PRIVATE : "";
+  c.label.textContent = v.branded ? "Your video will be labeled as 'Paid partnership'." : v.brand_organic ? "Your video will be labeled as 'Promotional content'." : "";
+  c.count.textContent = `${v.caption.trim().length}/${S.captionMax}`;
+  c.coverText.textContent = v.coverAt == null ? "Cover: chosen by TikTok" : `Cover: ${v.coverAt} s`;
+}
+
+const included = () => S.posts.filter((p) => V[p.id].include);
+const errorsOf = (id) => (V[id].include ? (issues[id] || []).filter((i) => i.level === "error") : []);
+
+function paint() {
+  for (const p of S.posts) {
+    for (const [field, { box, msgs }] of Object.entries(cards[p.id].slots)) {
+      const list = V[p.id].include ? (issues[p.id] || []).filter((i) => i.field === field) : [];
+      box.classList.toggle("bad", list.some((i) => i.level === "error"));
+      msgs.replaceChildren(...list.map((i) => el("p", { className: `issue ${i.level}` }, i.text[0].toUpperCase() + i.text.slice(1))));
+    }
+  }
+  const day = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+  $("week").replaceChildren(...[...S.posts].sort((a, b) => V[a.id].at.localeCompare(V[b.id].at)).map((p) => {
+    const v = V[p.id], n = errorsOf(p.id).length;
+    const when = v.at ? `${day.format(new Date(`${v.at.slice(0, 10)}T00:00Z`))}, ${v.at.slice(11)}` : "No time";
+    return el("a", { href: `#post-${p.id}`, className: `${n ? "bad" : ""} ${v.include ? "" : "off"}` },
+      el("b", {}, when), el("span", {}, p.id), el("span", { className: "dim" }, !v.include ? "Not included" : n ? `${n} to fix` : "Ready"));
+  }));
+  bar();
+}
+
+function bar() {
+  const use = included(), n = use.reduce((a, p) => a + errorsOf(p.id).length, 0);
+  const music = link("https://www.tiktok.com/legal/page/global/music-usage-confirmation/en", "Music Usage Confirmation");
+  const parts = use.some((p) => V[p.id].branded)
+    ? ["By posting, you agree to TikTok's ", link("https://www.tiktok.com/legal/page/global/bc-policy/en", "Branded Content Policy"), " and ", music, "."]
+    : ["By posting, you agree to TikTok's ", music, "."];
+  $("consent").replaceChildren(...parts);
+  const noBrand = use.some((p) => V[p.id].disclose && !V[p.id].branded && !V[p.id].brand_organic);
+  const why = !use.length ? "No posts included." : n ? `${n} to fix before scheduling.` : "Videos are sent to TikTok only at the times you set.";
+  $("summary").textContent = notice || why;
+  $("go").textContent = `Schedule ${use.length} post${use.length === 1 ? "" : "s"}`;
+  $("go").disabled = busy || !use.length || n > 0 || checked !== seq;
+  $("goWrap").title = noBrand ? NEED_BRAND : n ? why : "";
+  $("save").disabled = busy || !dirty;
+}
+
+async function act(fn) {
+  busy = true; notice = ""; bar();
+  try { await fn(); } catch (e) { notice = lost(e); }
+  busy = false;
+  if (!S.scheduled) paint();
+}
+$("save").onclick = () => act(async () => {
+  const n = seq, j = await api("POST", "/api/save", { posts: V });
+  if (n === seq) { issues = j.issues; checked = n; dirty = false; }
+  notice = "Saved to the post files.";
+});
+$("go").onclick = () => act(async () => {
+  const j = await api("POST", "/api/schedule", { posts: V });
+  if (j.issues) { issues = j.issues; notice = "Some posts need fixing."; return; }
+  S.scheduled = true; dirty = false;
+  result();
+});
+
+function bulk() {
+  const all = [...new Set(S.posts.flatMap((p) => p.creator?.privacy ?? []))];
+  const sel = el("select", { ariaLabel: "Who can see all posts", onchange: () => {
+    for (const p of included()) {
+      const v = V[p.id];
+      if (p.creator?.privacy.includes(sel.value) && !(v.branded && sel.value === "SELF_ONLY")) v.privacy = sel.value;
+      sync(p.id);
+    }
+    sel.value = "";
+    changed();
+  } }, el("option", { value: "", disabled: true, selected: true }, "Who can see…"), ...all.map((k) => el("option", { value: k }, PRIVACY[k] || k)));
+  const boxes = Object.entries(INTERACT).map(([k, text]) => checkbox(text, false, (on) => {
+    for (const p of included()) { if (p.creator?.[k]) V[p.id][k] = on; sync(p.id); }
+    changed();
+  }).label);
+  return el("div", { className: "bulk" }, el("b", {}, "Set for all posts"), sel, ...boxes);
+}
+
+function agentBanner() {
+  return S.agentOk ? null : el("p", { className: "banner" }, "The background agent is not running, so nothing will be published on time. Run ", el("code", {}, "slotcast agent install"), " in the terminal.");
+}
+
+function render() {
+  app.replaceChildren(el("header", {}, el("h1", {}, "Review and schedule"), el("div", { className: "dim" }, `Times are in ${S.timezone}. Choose who can see each post, check the caption, then schedule.`)),
+    ...[agentBanner()].filter(Boolean), el("nav", { className: "week", id: "week", ariaLabel: "Posts by date" }), ...(S.posts.length > 1 ? [bulk()] : []), ...S.posts.map(card));
+  S.posts.forEach((p) => sync(p.id));
+  $("bar").hidden = false;
+  paint();
+}
+
+function result() {
+  $("bar").hidden = true;
+  const body = el("tbody"), err = el("p", { className: "issue", role: "status" });
+  const done = el("button", { className: "primary", onclick: async () => {
+    clearInterval(poll);
+    await api("POST", "/api/done").catch(() => {});
+    done.replaceWith(el("p", {}, "You can close this tab."));
+  } }, "Done");
+  app.replaceChildren(el("header", {}, el("h1", {}, "Posts scheduled")), ...[agentBanner()].filter(Boolean),
+    el("p", {}, "Keep this computer awake at the times below. After a video is published, it may take a few minutes for it to process and appear on your profile."),
+    el("table", {}, el("thead", {}, el("tr", {}, ...["Time", "Account", "Post", "Status"].map((t) => el("th", {}, t)))), body), err,
+    el("p", { className: "dim" }, "This page updates by itself. Later, see the status with ", el("code", {}, "slotcast queue"), "."), done);
+  scrollTo(0, 0);
+  const load = async () => {
+    try {
+      const { queue } = await api("GET", "/api/queue");
+      err.textContent = "";
+      body.replaceChildren(...queue.map((q) => el("tr", {}, el("td", {}, q.at), el("td", {}, S.posts.find((p) => p.id === q.id)?.creator?.nickname || q.account), el("td", {}, q.id),
+        el("td", { className: `s-${q.status}` }, q.url ? link(q.url, "published") : q.status, q.error ? ` — ${q.error}` : ""))));
+    } catch (e) { err.textContent = lost(e); clearInterval(poll); }
+  };
+  const poll = setInterval(load, 3000);
+  load();
+}
+
+addEventListener("beforeunload", (e) => { if (dirty) e.preventDefault(); });
+addEventListener("pagehide", () => navigator.sendBeacon(`/api/leave?t=${token}`));
+addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
+
+api("GET", "/api/state").then((s) => {
+  S = s; issues = s.issues;
+  V = Object.fromEntries(s.posts.map((p) => [p.id, p.values]));
+  if (s.scheduled) result(); else render();
+}).catch((e) => app.replaceChildren(el("header", {}, el("h1", {}, "Could not load the posts"), el("p", {}, lost(e)))));
+</script>
+</body>
+</html>

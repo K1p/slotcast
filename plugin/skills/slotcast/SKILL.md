@@ -37,14 +37,14 @@ Caption body…
 
 1. Write or generate `posts/*.md`. For several accounts, make one post file per account.
 2. `slotcast check [posts/<id>.md …]` (file paths, not bare ids; no arguments = all posts) — validates video (format, codec, duration vs the account limit, fps, size), caption (≤ 2200 chars), account settings from TikTok (allowed privacy, disabled comments/duet/stitch), time (future, ≥ min_gap_hours apart per account). Exit code 1 = something to fix; fix it or tell the user exactly what.
-3. Show the user the check table (account, time, privacy, flags, caption) and get an explicit "yes". This consent is required by TikTok — never skip it.
-4. `slotcast schedule [posts…] --yes` — only after the user said yes.
+3. `slotcast preview [posts…]` — opens a local page where the user watches the videos, edits captions and times, chooses privacy, comments, Duet, Stitch and commercial disclosure, and presses Schedule. Run it in the background: it exits when the user presses Done or closes the page (code 0 = scheduled, 1 = nothing scheduled). Tell the user the page is open and what to look at.
+4. The page saves the user's edits to `posts/*.md`; re-read a file before changing it. If you change a file while the page is open, ask the user to reload the page.
 5. `slotcast queue` — statuses: ◷ scheduled, ↑ publishing, ✓ published (with link), ✗ failed (reason), ! missed.
 6. `slotcast cancel <id>`, `slotcast post-now <id>` when asked.
 
 ## Rules
 
-- Never schedule without showing the check output and getting the user's confirmation.
+- Only the user schedules, on the preview page. Never press Schedule, call the page's local API or edit `.slotcast/queue.json` for them: TikTok requires the person to choose the settings and consent.
 - Do not print or paste connection keys; `.slotcast/` holds them — keep it out of git.
 - After scheduling, do not re-render or replace the video file: the agent compares its checksum and refuses a changed file. Cancel and schedule again instead.
 - Editing `posts/<id>.md` after scheduling does not change the queued post. Cancel and schedule again.

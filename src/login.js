@@ -8,7 +8,7 @@ import readline from "node:readline/promises";
 import { accessToken, creatorInfo, loadCreds, saveCreds, SERVER } from "./client.js";
 import { CONFIG_NAME, loadConfig } from "./config.js";
 
-function openBrowser(url) {
+export function openBrowser(url) {
   const cmd = process.platform === "darwin" ? "open" : process.platform === "win32" ? "cmd" : "xdg-open";
   const args = process.platform === "win32" ? ["/c", "start", "", url] : [url];
   execFile(cmd, args, () => {});

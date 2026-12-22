@@ -12,6 +12,6 @@ Set up Slotcast in the current project so the user can schedule TikTok posts. Ac
 4. **Schedule settings.** Ask the user, in one question: their timezone (suggest the one `init` detected) and default posting times for this account (e.g. 18:00, or several). Write them into `slotcast.toml`: `timezone = "…"` and under `[slots]` `<alias> = "18:00"` or a list. Mention `min_gap_hours` (default 20 = at most one post per day per account) and ask if that suits them.
 5. **Background agent.** On macOS run `slotcast agent install`. On Linux/Windows explain that `slotcast run` must run every minute (cron / Task Scheduler) and offer the exact line.
 6. **Verify.** Run `slotcast accounts` and show the result (account, allowed privacy levels, max duration).
-7. **Finish** with a short how-to: one `posts/<id>.md` per video (front matter `account`, `video`, optional `at`, then the caption); then "check → I show you the table → you confirm → schedule". Offer to create posts for videos they already have.
+7. **Finish** with a short how-to: one `posts/<id>.md` per video (front matter `account`, `video`, optional `at`, then the caption); then "check → preview page → you review, choose settings and press Schedule". Offer to create posts for videos they already have.
 
 Never print or paste connection keys. If TikTok returns `unaudited_client_can_only_post_to_private_accounts`, explain that this is a restriction TikTok puts on the Slotcast app, not a problem with their account, and point them to https://github.com/K1p/slotcast/issues.
