@@ -5,6 +5,14 @@
 <div class="logo"><img src="/icon.png" alt="">Slotcast</div>
 <h1>Schedule TikTok posts from your computer</h1>
 <p class="dim">Prepare videos and captions as files, run one check, and Slotcast publishes each video at its time — from Claude Code, Codex, any AI console or a plain terminal.</p>
+<p><a class="btn" href="/api/auth/login">Connect TikTok account</a> <a class="btn alt" href="https://github.com/K1p/slotcast">View on GitHub</a></p>
+<h2>Install</h2>
+<p>Slotcast is free and open source. Any creator can install it and connect their own TikTok account. You need Node.js 20+ and ffmpeg.</p>
+<pre>npm install -g github:K1p/slotcast
+slotcast init main</pre>
+<p>In Claude Code:</p>
+<pre>/plugin install slotcast --marketplace K1p/slotcast
+/slotcast:setup</pre>
 <h2>How it works</h2>
 <ol>
 <li><b>Connect</b> — run <code>slotcast init</code> in your project (or <code>slotcast login main</code>). Your browser opens TikTok, you approve, and the terminal picks up the connection by itself. We store nothing on our servers.</li>
@@ -19,8 +27,7 @@ video: ../out/episode42.mp4
 Why the next lane is always faster
 
 #math #traffic</pre>
-<p><a class="btn" href="/api/auth/login">Connect TikTok account</a></p>
-<p class="dim">Free. Built by the authors of the science channels
+<p class="dim">Built by the authors of the science channels
 <a href="https://www.youtube.com/@mathproofs-m3e">@mathproofs-m3e</a> and <a href="https://www.youtube.com/@mathproofaminute">@mathproofaminute</a>, who needed exactly this.</p>
-<footer><a href="/terms">Terms of Service</a> · <a href="/privacy">Privacy Policy</a> · Slotcast is not affiliated with TikTok.</footer>
+<footer><a href="https://github.com/K1p/slotcast">GitHub</a> · <a href="/terms">Terms of Service</a> · <a href="/privacy">Privacy Policy</a> · Slotcast is not affiliated with TikTok.</footer>
 </main></body></html>
