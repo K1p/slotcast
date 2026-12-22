@@ -14,6 +14,7 @@ export default function handler(req, res) {
   url.search = new URLSearchParams({
     client_key: process.env.TIKTOK_CLIENT_KEY, scope: SCOPES, response_type: "code",
     redirect_uri: REDIRECT, state,
+    disable_auto_auth: "1", // всегда показывать экран разрешений: видно, какой аккаунт и какие права
   });
   res.redirect(302, url.toString());
 }
